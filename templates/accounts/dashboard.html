@@ -1,0 +1,53 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | SecureDocs</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="brand">SecureDocs.</div>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="#">My Documents</a>
+            <a href="#">Shared Documents</a>
+            <a href="#">Security & Activity</a>
+        </aside>
+
+        <main class="main-content">
+            <div class="topbar">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p class="welcome">Welcome back, {{ request.user.username }}!</p>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+            </div>
+
+            <div class="content-card">
+                <h2>Your Secure Workspace</h2>
+                <p>Manage your confidential documents in one secure place.</p>
+            </div>
+
+            <div class="content-card">
+                <h2>Document Management</h2>
+                <p>Your uploaded documents and secure storage features will appear here.</p>
+            </div>
+
+            <div class="content-card">
+                <h2>Security Overview</h2>
+                <p>Your account is protected by SecureDocs authentication.</p>
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>
