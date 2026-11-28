@@ -3,21 +3,24 @@ import os
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.http import HttpResponse, Http404
+from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.http import content_disposition_header
+from django.views.decorators.http import require_POST
 
 from .forms import DocumentUploadForm
 from .models import Document
 from .services import (
     encrypt_and_store,
+    decrypt_document,
+    delete_encrypted_file,
     EncryptionServiceNotConfigured,
 )
 
 
 @login_required
 def document_list(request):
-    documents = Document.objects.filter(
-        owner=request.user
-    )
+    documents = Document.objects.filter(owner=request.user)
 
     return render(
         request,
@@ -67,3 +70,52 @@ def upload_document(request):
         "documents/upload.html",
         {"form": form}
     )
+
+
+@login_required
+def download_document(request, document_id):
+    document = get_object_or_404(
+        Document,
+        id=document_id,
+        owner=request.user
+    )
+
+    try:
+        decrypted_content = decrypt_document(document)
+
+        response = HttpResponse(
+            decrypted_content,
+            content_type=document.content_type or "application/octet-stream"
+        )
+
+        response["Content-Disposition"] = content_disposition_header(
+            True,
+            document.original_filename
+        )
+
+        return response
+
+    except EncryptionServiceNotConfigured as error:
+        messages.error(request, str(error))
+        return redirect("documents:list")
+
+
+@login_required
+@require_POST
+def delete_document(request, document_id):
+    document = get_object_or_404(
+        Document,
+        id=document_id,
+        owner=request.user
+    )
+
+    try:
+        delete_encrypted_file(document)
+        document.delete()
+
+        messages.success(request, "Document deleted successfully.")
+
+    except EncryptionServiceNotConfigured as error:
+        messages.error(request, str(error))
+
+    return redirect("documents:list")
