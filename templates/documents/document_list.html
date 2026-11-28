@@ -1,0 +1,63 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Documents | SecureDocs</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="brand">SecureDocs.</div>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'documents:list' %}">My Documents</a>
+            <a href="#">Shared Documents</a>
+            <a href="#">Security & Activity</a>
+        </aside>
+
+        <main class="main-content">
+            <div class="topbar">
+                <div>
+                    <h1>My Documents</h1>
+                    <p class="welcome">Manage your secure files.</p>
+                </div>
+                <a class="primary-btn" href="{% url 'documents:upload' %}">
+                    Upload Document
+                </a>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="content-card">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="content-card">
+                <h2>Your Documents</h2>
+
+                {% if documents %}
+                    {% for document in documents %}
+                        <div class="document-item">
+                            <div>
+                                <strong>{{ document.title }}</strong>
+                                <p>{{ document.original_filename }}</p>
+                                <small>
+                                    Uploaded: {{ document.uploaded_at|date:"d M Y, h:i A" }}
+                                </small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>You have not uploaded any documents yet.</p>
+                {% endif %}
+            </div>
+
+            <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+        </main>
+    </div>
+</body>
+</html>
+
