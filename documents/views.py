@@ -3,10 +3,12 @@ import os
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, Http404
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_POST
+
+from audit.services import record_audit_event
 
 from .forms import DocumentUploadForm
 from .models import Document
@@ -15,6 +17,8 @@ from .services import (
     decrypt_document,
     delete_encrypted_file,
     EncryptionServiceNotConfigured,
+    DocumentIntegrityError,
+    DocumentStorageError,
 )
 
 
@@ -42,25 +46,42 @@ def upload_document(request):
             document.original_filename = os.path.basename(
                 uploaded_file.name
             )
-            document.content_type = uploaded_file.content_type or ""
-            document.file_size = uploaded_file.size
 
             try:
-                encrypt_and_store(
+                metadata = encrypt_and_store(
                     uploaded_file,
                     document.storage_key
                 )
 
+                document.content_type = metadata["content_type"]
+                document.file_size = metadata["file_size"]
                 document.save()
+
+                record_audit_event(
+                    actor=request.user,
+                    event_type="DOCUMENT_UPLOADED",
+                    details={
+                        "title": document.title,
+                        "filename": document.original_filename
+                    },
+                    target_document_id=document.id
+                )
 
                 messages.success(
                     request,
-                    "Document uploaded securely."
+                    "Document encrypted and uploaded securely."
                 )
+
                 return redirect("documents:list")
 
             except EncryptionServiceNotConfigured as error:
                 messages.error(request, str(error))
+
+            except OSError:
+                messages.error(
+                    request,
+                    "Unable to store the encrypted document."
+                )
 
     else:
         form = DocumentUploadForm()
@@ -83,9 +104,21 @@ def download_document(request, document_id):
     try:
         decrypted_content = decrypt_document(document)
 
+        record_audit_event(
+            actor=request.user,
+            event_type="DOCUMENT_DOWNLOADED",
+            details={
+                "title": document.title,
+                "filename": document.original_filename
+            },
+            target_document_id=document.id
+        )
+
         response = HttpResponse(
             decrypted_content,
-            content_type=document.content_type or "application/octet-stream"
+            content_type=(
+                document.content_type or "application/octet-stream"
+            )
         )
 
         response["Content-Disposition"] = content_disposition_header(
@@ -95,9 +128,22 @@ def download_document(request, document_id):
 
         return response
 
+    except DocumentIntegrityError:
+        messages.error(
+            request,
+            "Document integrity verification failed. Download blocked."
+        )
+
+    except DocumentStorageError:
+        messages.error(
+            request,
+            "Encrypted document files are missing or inaccessible."
+        )
+
     except EncryptionServiceNotConfigured as error:
         messages.error(request, str(error))
-        return redirect("documents:list")
+
+    return redirect("documents:list")
 
 
 @login_required
@@ -109,13 +155,28 @@ def delete_document(request, document_id):
         owner=request.user
     )
 
+    document_id_value = document.id
+
     try:
         delete_encrypted_file(document)
         document.delete()
 
-        messages.success(request, "Document deleted successfully.")
+        record_audit_event(
+            actor=request.user,
+            event_type="DOCUMENT_DELETED",
+            details={
+                "title": document.title,
+                "filename": document.original_filename
+            },
+            target_document_id=document_id_value
+        )
 
-    except EncryptionServiceNotConfigured as error:
+        messages.success(
+            request,
+            "Document and encrypted files deleted successfully."
+        )
+
+    except DocumentStorageError as error:
         messages.error(request, str(error))
 
     return redirect("documents:list")

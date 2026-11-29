@@ -106,6 +106,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # User-uploaded files
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+# Private storage for encrypted documents
+PRIVATE_STORAGE_ROOT = BASE_DIR / "private_storage"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

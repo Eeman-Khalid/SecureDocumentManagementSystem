@@ -196,3 +196,57 @@ a {
         padding: 25px;
     }
 }
+
+/* Document list */
+.document-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.document-item:last-child {
+    border-bottom: none;
+}
+
+.document-item p {
+    color: #64748b;
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+.document-item small {
+    color: #94a3b8;
+}
+
+.document-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.document-actions form {
+    margin: 0;
+}
+
+.delete-btn {
+    background: #dc2626;
+    padding: 12px 20px;
+}
+
+.delete-btn:hover {
+    background: #b91c1c;
+}
+
+@media (max-width: 700px) {
+    .document-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .document-actions {
+        flex-wrap: wrap;
+    }
+}
