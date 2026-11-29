@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared Documents | SecureDocs</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="brand">SecureDocs.</div>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'documents:list' %}">My Documents</a>
+            <a href="{% url 'sharing:shared' %}">Shared Documents</a>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-card">
+                <h1>Shared Documents</h1>
+                <p class="welcome">Documents shared with you.</p>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+
+                {% if shares %}
+                    {% for share in shares %}
+                        <div class="document-item">
+                            <div>
+                                <strong>{{ share.document.title }}</strong>
+                                <p>
+                                    Shared by: {{ share.shared_by.username }}
+                                </p>
+                                <small>
+                                    Permission: {{ share.get_permission_display }}
+                                </small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No documents have been shared with you.</p>
+                {% endif %}
+
+                <a href="{% url 'dashboard' %}">Back to Dashboard</a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
