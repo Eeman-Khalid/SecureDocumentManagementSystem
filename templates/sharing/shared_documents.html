@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -32,12 +33,31 @@
                         <div class="document-item">
                             <div>
                                 <strong>{{ share.document.title }}</strong>
+
                                 <p>
                                     Shared by: {{ share.shared_by.username }}
                                 </p>
+
                                 <small>
                                     Permission: {{ share.get_permission_display }}
                                 </small>
+
+                                <p>
+                                    <a href="{% url 'documents:download' share.document.id %}">
+                                        Download Document
+                                    </a>
+                                </p>
+
+                                {% if share.permission == "editor" %}
+                                    <p>
+                                        <a
+                                            class="primary-btn"
+                                            href="{% url 'documents:edit' share.document.id %}"
+                                        >
+                                            Replace / Edit Document
+                                        </a>
+                                    </p>
+                                {% endif %}
                             </div>
                         </div>
                     {% endfor %}

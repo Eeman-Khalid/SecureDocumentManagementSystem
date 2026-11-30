@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -13,7 +14,7 @@
             <div class="brand">SecureDocs.</div>
             <a href="{% url 'dashboard' %}">Dashboard</a>
             <a href="{% url 'documents:list' %}">My Documents</a>
-            <a href="#">Shared Documents</a>
+            <a href="{% url 'sharing:shared' %}">Shared Documents</a>
             <a href="#">Security & Activity</a>
         </aside>
 
@@ -23,6 +24,7 @@
                     <h1>My Documents</h1>
                     <p class="welcome">Manage your secure files.</p>
                 </div>
+
                 <a class="primary-btn" href="{% url 'documents:upload' %}">
                     Upload Document
                 </a>
@@ -43,11 +45,14 @@
                             <div>
                                 <strong>{{ document.title }}</strong>
                                 <p>{{ document.original_filename }}</p>
+
                                 <small>
                                     Uploaded:
                                     {{ document.uploaded_at|date:"d M Y, h:i A" }}
                                 </small>
+
                                 <br>
+
                                 <small>
                                     Size: {{ document.file_size|filesizeformat }}
                                 </small>
@@ -61,13 +66,31 @@
                                     Download
                                 </a>
 
+                                <a
+                                    class="primary-btn"
+                                    href="{% url 'documents:edit' document.id %}"
+                                >
+                                    Replace / Edit
+                                </a>
+
+                                <a
+                                    class="primary-btn"
+                                    href="{% url 'sharing:share' document.id %}"
+                                >
+                                    Share
+                                </a>
+
                                 <form
                                     method="POST"
                                     action="{% url 'documents:delete' document.id %}"
                                 >
                                     {% csrf_token %}
-                                    <button type="submit" class="delete-btn"
-                                        onclick="return confirm('Are you sure you want to delete this document?');">
+
+                                    <button
+                                        type="submit"
+                                        class="delete-btn"
+                                        onclick="return confirm('Are you sure you want to delete this document?');"
+                                    >
                                         Delete
                                     </button>
                                 </form>

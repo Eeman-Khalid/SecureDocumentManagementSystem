@@ -1,3 +1,4 @@
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import (
@@ -81,12 +82,18 @@ def share_document(request, document_id):
     else:
         form = DocumentShareForm()
 
+    active_shares = DocumentShare.objects.filter(
+        document=document,
+        is_active=True
+    ).select_related("shared_with", "shared_by")
+
     return render(
         request,
         "sharing/share_document.html",
         {
             "document": document,
-            "form": form
+            "form": form,
+            "active_shares": active_shares
         }
     )
 
@@ -120,6 +127,8 @@ def revoke_share(request, share_id):
         is_active=True
     )
 
+    document_id = share.document_id
+
     share.is_active = False
     share.save()
 
@@ -130,7 +139,7 @@ def revoke_share(request, share_id):
             "recipient": share.shared_with.username,
             "permission": share.permission
         },
-        target_document_id=share.document_id
+        target_document_id=document_id
     )
 
     messages.success(
@@ -138,4 +147,7 @@ def revoke_share(request, share_id):
         "Document access revoked successfully."
     )
 
-    return redirect("sharing:shared")
+    return redirect(
+        "sharing:share",
+        document_id=document_id
+    )

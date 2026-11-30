@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -27,18 +28,52 @@
                     {% endfor %}
                 {% endif %}
 
+                <h2>Share with a User</h2>
+
                 <form method="POST">
                     {% csrf_token %}
                     {{ form.as_p }}
                     <button type="submit">Share Document</button>
                 </form>
-
-                <p>
-                    <a href="{% url 'documents:list' %}">
-                        Back to My Documents
-                    </a>
-                </p>
             </div>
+
+            <div class="content-card">
+                <h2>Current Access</h2>
+
+                {% if active_shares %}
+                    {% for share in active_shares %}
+                        <div class="document-item">
+                            <div>
+                                <strong>{{ share.shared_with.username }}</strong>
+
+                                <p>
+                                    Permission:
+                                    {{ share.get_permission_display }}
+                                </p>
+                            </div>
+
+                            <form
+                                method="POST"
+                                action="{% url 'sharing:revoke' share.id %}"
+                                onsubmit="return confirm('Revoke this user access?');"
+                            >
+                                {% csrf_token %}
+                                <button type="submit" class="delete-btn">
+                                    Revoke Access
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>This document is not currently shared with anyone.</p>
+                {% endif %}
+            </div>
+
+            <p>
+                <a href="{% url 'documents:list' %}">
+                    Back to My Documents
+                </a>
+            </p>
         </main>
     </div>
 </body>

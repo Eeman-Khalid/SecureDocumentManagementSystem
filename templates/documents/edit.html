@@ -1,0 +1,57 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Replace Document | SecureDocs</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="brand">SecureDocs.</div>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'documents:list' %}">My Documents</a>
+            <a href="{% url 'sharing:shared' %}">Shared Documents</a>
+        </aside>
+
+        <main class="main-content">
+            <div class="content-card">
+                <h1>Replace Document</h1>
+
+                <p class="welcome">
+                    Current document: <strong>{{ document.title }}</strong>
+                </p>
+
+                <p>
+                    Current file: {{ document.original_filename }}
+                </p>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {{ form.as_p }}
+
+                    <button type="submit" class="primary-btn">
+                        Replace Securely
+                    </button>
+                </form>
+
+                <p>
+                    <a href="{% url 'documents:list' %}">
+                        Back to My Documents
+                    </a>
+                </p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
