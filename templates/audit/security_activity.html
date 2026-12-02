@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security & Activity | SecureDocs</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <div class="brand">SecureDocs.</div>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'documents:list' %}">My Documents</a>
+        <a href="#">Shared Documents</a>
+        <a href="{% url 'audit:security_activity' %}">Security & Activity</a>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h1>Security & Activity</h1>
+                <p class="welcome">Your security status and account activity</p>
+            </div>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit">Logout</button>
+            </form>
+        </div>
+
+        <div class="content-card">
+            <h2>Security Overview</h2>
+
+            <p>Account:
+                <strong>{{ request.user.username }}</strong>
+            </p>
+
+            <p>Authentication:
+                <strong>Authenticated</strong>
+            </p>
+
+            <p>Audit Chain Integrity:
+                {% if security_status.valid %}
+                    <strong>Valid</strong>
+                {% else %}
+                    <strong>Integrity verification failed</strong>
+                {% endif %}
+            </p>
+
+            <p>Verified Audit Records:
+                <strong>{{ security_status.verified_records }}</strong>
+            </p>
+
+            <p>{{ security_status.reason }}</p>
+        </div>
+
+        <div class="content-card">
+            <h2>Recent Activity</h2>
+            <p>Activity records associated with your account.</p>
+
+            {% for activity in activities %}
+                <div class="activity-item">
+                    <h3>{{ activity.event_type|cut:"_"|title }}</h3>
+                    <p>{{ activity.created_at|date:"d M Y, h:i A" }}</p>
+
+                    {% if activity.target_document_id %}
+                        <p>Document ID: {{ activity.target_document_id }}</p>
+                    {% endif %}
+
+                    {% if activity.details %}
+                        <p>Details: {{ activity.details }}</p>
+                    {% endif %}
+                </div>
+                <hr>
+            {% empty %}
+                <p>No activity has been recorded for your account yet.</p>
+            {% endfor %}
+        </div>
+
+    </main>
+</div>
+</body>
+</html>
